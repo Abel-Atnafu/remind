@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PulseRemind</title>
+  <style>
+    :root {
+      --bg: #f2f2f7;
+      --surface: #ffffff;
+      --surface-soft: #f8f8fa;
+      --line: #e5e5ea;
+      --text: #1c1c1e;
+      --muted: #6e6e73;
+      --blue: #007aff;
+      --green: #34c759;
+      --orange: #ff9f0a;
+      --red: #ff3b30;
+      --shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 24px auto;
+      padding: 0 14px;
+      display: grid;
+      grid-template-columns: 260px 1fr 340px;
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+
+    .sidebar .title {
+      font-size: 1.4rem;
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .sub { color: var(--muted); margin: 4px 0 0; font-size: 0.9rem; }
+
+    .group-list { margin-top: 14px; display: grid; gap: 8px; }
+    .group-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+    }
+
+    .main h2 { margin: 0; font-size: 1.6rem; letter-spacing: -0.02em; }
+    .stats {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .stat {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .stat b { display: block; font-size: 1.2rem; }
+    .stat span { color: var(--muted); font-size: 0.8rem; }
+
+    .toolbar {
+      margin-top: 12px;
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    input, select, textarea, button {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 11px;
+      font: inherit;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #91c4ff;
+      box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.16);
+      background: #fff;
+    }
+
+    button {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #e9ecf4;
+      color: #253046;
+      border: 1px solid #d6dbe8;
+    }
+    button.danger { background: var(--red); }
+
+    .form {
+      margin-top: 12px;
+      display: grid;
+      gap: 8px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .list {
+      margin-top: 12px;
+      display: grid;
+      gap: 8px;
+    }
+    .item {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .item.done { opacity: 0.7; }
+    .item h3 { margin: 0; font-size: 1rem; }
+    .meta { margin-top: 6px; color: var(--muted); font-size: 0.82rem; }
+    .chips { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      padding: 3px 8px;
+      font-size: 0.73rem;
+      color: #4a4a4f;
+    }
+    .chip.high { color: #8f1f17; border-color: #ffddd9; background: #fff1ef; }
+    .chip.medium { color: #8a5500; border-color: #ffe5bf; background: #fff7ea; }
+    .chip.low { color: #0b5a2b; border-color: #cdeed9; background: #ebfbf1; }
+
+    .actions { margin-top: 9px; display: flex; gap: 6px; }
+    .actions button { padding: 8px; font-size: 0.82rem; }
+
+    .chatbox { min-height: 620px; display: grid; grid-template-rows: auto 1fr auto; }
+    #chatLog {
+      margin-top: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      border-radius: 12px;
+      padding: 8px;
+      overflow: auto;
+      display: grid;
+      gap: 8px;
+      max-height: 460px;
+    }
+    .msg { border-radius: 11px; padding: 9px 10px; font-size: 0.88rem; line-height: 1.35; }
+    .msg.user { background: #dff0ff; justify-self: end; max-width: 92%; }
+    .msg.ai { background: #ececf0; justify-self: start; max-width: 92%; }
+
+    @media (max-width: 1080px) {
+      .app { grid-template-columns: 1fr; }
+      .toolbar { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="panel sidebar">
+      <h1 class="title">Reminders</h1>
+      <p class="sub">Apple-inspired clean workspace</p>
+      <div class="group-list">
+        <div class="group-item"><span>All</span><strong id="gAll">0</strong></div>
+        <div class="group-item"><span>Scheduled</span><strong id="gScheduled">0</strong></div>
+        <div class="group-item"><span>Completed</span><strong id="gDone">0</strong></div>
+        <div class="group-item"><span>Today</span><strong id="gToday">0</strong></div>
+      </div>
+    </aside>
+
+    <main class="panel main">
+      <h2>My Tasks</h2>
+      <p class="sub">Focus on what matters right now</p>
+
+      <div class="stats">
+        <div class="stat"><b id="sTotal">0</b><span>Total</span></div>
+        <div class="stat"><b id="sActive">0</b><span>Active</span></div>
+        <div class="stat"><b id="sDone">0</b><span>Done</span></div>
+        <div class="stat"><b id="sOverdue">0</b><span>Overdue</span></div>
+      </div>
+
+      <div class="toolbar">
+        <input id="search" type="search" placeholder="Search reminders">
+        <select id="statusFilter"><option value="all">All</option><option value="active">Active</option><option value="done">Done</option></select>
+        <select id="priorityFilter"><option value="all">All priorities</option><option value="high">High</option><option value="medium">Medium</option><option value="low">Low</option></select>
+        <select id="sortBy"><option value="dueAsc">Due Date</option><option value="priority">Priority</option><option value="createdDesc">Newest</option></select>
+      </div>
+
+      <form id="form" class="form">
+        <input id="title" required placeholder="Reminder title">
+        <textarea id="description" placeholder="Notes"></textarea>
+        <div class="row">
+          <input id="dueAt" type="datetime-local">
+          <input id="category" placeholder="List / Category">
+        </div>
+        <div class="row">
+          <select id="priority"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select>
+          <select id="recurring"><option value="none">No recurrence</option><option value="daily">Daily</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select>
+        </div>
+        <div class="row">
+          <button id="saveBtn" type="submit">Add Reminder</button>
+          <button id="cancelEditBtn" class="secondary" type="button">Cancel Edit</button>
+        </div>
+      </form>
+
+      <section id="list" class="list"></section>
+    </main>
+
+    <aside class="panel chatbox">
+      <div>
+        <h3 style="margin:0;">AI Planner</h3>
+        <p class="sub">Get smart daily plans from your reminders</p>
+      </div>
+      <div id="chatLog"></div>
+      <form id="chatForm" style="display:grid;gap:8px;">
+        <textarea id="chatInput" required placeholder="Plan my day from current reminders"></textarea>
+        <button type="submit">Ask AI</button>
+      </form>
+    </aside>
+  </div>
+
+  <script>
+    const state = { reminders: [], editingId: null, filters: { search: "", status: "all", priority: "all", sortBy: "dueAsc" } };
+    const $ = (id) => document.getElementById(id);
+    const els = { list: $("list"), form: $("form"), title: $("title"), description: $("description"), dueAt: $("dueAt"), category: $("category"), priority: $("priority"), recurring: $("recurring"), saveBtn: $("saveBtn"), cancelEditBtn: $("cancelEditBtn"), search: $("search"), statusFilter: $("statusFilter"), priorityFilter: $("priorityFilter"), sortBy: $("sortBy"), chatLog: $("chatLog"), chatForm: $("chatForm"), chatInput: $("chatInput") };
+    const safe = (v) => String(v || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+
+    function addChat(role, text) {
+      const d = document.createElement("div");
+      d.className = `msg ${role}`;
+      d.textContent = text;
+      els.chatLog.appendChild(d);
+      els.chatLog.scrollTop = els.chatLog.scrollHeight;
+    }
+
+    async function api(path, options = {}) {
+      const r = await fetch(path, { headers: { "Content-Type": "application/json" }, ...options });
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || "Request failed");
+      if (r.status === 204) return null;
+      return r.json();
+    }
+
+    function rank(p) { return p === "high" ? 0 : p === "medium" ? 1 : 2; }
+    function isOverdue(r) { return !r.done && r.dueAt && new Date(r.dueAt).getTime() < Date.now(); }
+    function isToday(r) {
+      if (!r.dueAt) return false;
+      const d = new Date(r.dueAt);
+      const n = new Date();
+      return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
+    }
+
+    function syncHeaderCounts() {
+      $("sTotal").textContent = state.reminders.length;
+      $("sDone").textContent = state.reminders.filter((r) => r.done).length;
+      $("sActive").textContent = state.reminders.filter((r) => !r.done).length;
+      $("sOverdue").textContent = state.reminders.filter((r) => isOverdue(r)).length;
+      $("gAll").textContent = state.reminders.length;
+      $("gScheduled").textContent = state.reminders.filter((r) => r.dueAt && !r.done).length;
+      $("gDone").textContent = state.reminders.filter((r) => r.done).length;
+      $("gToday").textContent = state.reminders.filter((r) => isToday(r) && !r.done).length;
+    }
+
+    function render() {
+      syncHeaderCounts();
+      const q = state.filters.search.toLowerCase().trim();
+      let list = state.reminders.filter((r) =>
+        (!q || r.title.toLowerCase().includes(q) || (r.description || "").toLowerCase().includes(q) || (r.category || "").toLowerCase().includes(q)) &&
+        (state.filters.status === "all" || (state.filters.status === "active" ? !r.done : r.done)) &&
+        (state.filters.priority === "all" || r.priority === state.filters.priority)
+      );
+      list.sort((a, b) => state.filters.sortBy === "priority" ? rank(a.priority) - rank(b.priority) : state.filters.sortBy === "createdDesc" ? (b.createdAt || "").localeCompare(a.createdAt || "") : (a.dueAt || "9999").localeCompare(b.dueAt || "9999"));
+      els.list.innerHTML = list.length ? list.map((r) => `
+        <article class="item ${r.done ? "done" : ""}">
+          <h3>${safe(r.title)}</h3>
+          ${r.description ? `<p class="meta">${safe(r.description)}</p>` : ""}
+          <div class="chips">
+            <span class="chip ${safe(r.priority)}">${safe(r.priority)}</span>
+            <span class="chip">${r.dueAt ? new Date(r.dueAt).toLocaleString() : "No due date"}</span>
+            ${r.category ? `<span class="chip">${safe(r.category)}</span>` : ""}
+          </div>
+          <div class="actions">
+            <button class="secondary" onclick="toggleDone('${r.id}')" type="button">${r.done ? "Mark Active" : "Done"}</button>
+            <button class="secondary" onclick="editReminder('${r.id}')" type="button">Edit</button>
+            <button class="danger" onclick="deleteReminder('${r.id}')" type="button">Delete</button>
+          </div>
+        </article>
+      `).join("") : `<article class="item"><p class="sub">No reminders yet.</p></article>`;
+    }
+
+    async function loadReminders() { state.reminders = await api("/api/reminders"); render(); }
+    function resetForm() { state.editingId = null; els.form.reset(); els.saveBtn.textContent = "Add Reminder"; }
+    window.editReminder = (id) => {
+      const r = state.reminders.find((x) => x.id === id);
+      if (!r) return;
+      state.editingId = id;
+      els.title.value = r.title || "";
+      els.description.value = r.description || "";
+      els.dueAt.value = r.dueAt ? r.dueAt.slice(0, 16) : "";
+      els.category.value = r.category || "";
+      els.priority.value = r.priority || "medium";
+      els.recurring.value = r.recurring || "none";
+      els.saveBtn.textContent = "Update Reminder";
+    };
+    window.deleteReminder = async (id) => { await api(`/api/reminders/${id}`, { method: "DELETE" }); await loadReminders(); };
+    window.toggleDone = async (id) => {
+      const r = state.reminders.find((x) => x.id === id);
+      if (!r) return;
+      await api(`/api/reminders/${id}`, { method: "PUT", body: JSON.stringify({ ...r, done: !r.done }) });
+      await loadReminders();
+    };
+
+    els.form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = { title: els.title.value.trim(), description: els.description.value.trim(), dueAt: els.dueAt.value ? new Date(els.dueAt.value).toISOString() : "", category: els.category.value.trim(), priority: els.priority.value, recurring: els.recurring.value };
+      if (!payload.title) return;
+      if (state.editingId) {
+        const current = state.reminders.find((r) => r.id === state.editingId);
+        await api(`/api/reminders/${state.editingId}`, { method: "PUT", body: JSON.stringify({ ...current, ...payload }) });
+      } else {
+        await api("/api/reminders", { method: "POST", body: JSON.stringify(payload) });
+      }
+      resetForm();
+      await loadReminders();
+    });
+
+    els.cancelEditBtn.addEventListener("click", resetForm);
+    [els.search, els.statusFilter, els.priorityFilter, els.sortBy].forEach((el) => {
+      const sync = () => { state.filters.search = els.search.value; state.filters.status = els.statusFilter.value; state.filters.priority = els.priorityFilter.value; state.filters.sortBy = els.sortBy.value; render(); };
+      el.addEventListener("input", sync);
+      el.addEventListener("change", sync);
+    });
+
+    els.chatForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const message = els.chatInput.value.trim();
+      if (!message) return;
+      addChat("user", message);
+      els.chatInput.value = "";
+      try {
+        const out = await api("/api/chat", { method: "POST", body: JSON.stringify({ message, reminders: state.reminders }) });
+        addChat("ai", out.reply || "No response.");
+      } catch (err) {
+        addChat("ai", err.message);
+      }
+    });
+
+    addChat("ai", "Hi. I can help prioritize your reminders.");
+    loadReminders().catch((e) => addChat("ai", `API error: ${e.message}`));
+  </script>
+</body>
+</html>
